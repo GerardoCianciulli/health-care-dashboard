@@ -1,5 +1,7 @@
 # Tech.Care Patient Dashboard
 
+![Design preview for the Coalition Technologies Tech.Care Patient Dashboard FED Skills Test coding challenge](./design/preview.png)
+
 A single page patient dashboard built with React, TypeScript and Vite from the Tech.Care design. It loads patient records from the Coalition Technologies Patient Data API, and choosing a patient updates the diagnosis history chart, vitals, diagnostic list, profile and lab results.
 
 To run it locally, copy `.env.example` to `.env`, set `VITE_API_AUTH` to the Base64 of `username:password`, then run `npm install` and `npm run dev`.
@@ -56,49 +58,51 @@ Your users should be able to:
 I learned how to keep API credentials out of the source code. The Basic Auth key is stored Base64-encoded in `.env`, which is git-ignored, and Vite exposes it through `import.meta.env`. Base64 is an encoding, not real encryption, and anything a browser app uses ends up in the built JavaScript. A truly secret key would need a small server or proxy in front of the API.
 
 ```ts
-const API_URL = import.meta.env.VITE_API_URL
-const API_AUTH = import.meta.env.VITE_API_AUTH // Base64 of "username:password"
+const API_URL = import.meta.env.VITE_API_URL;
+const API_AUTH = import.meta.env.VITE_API_AUTH; // Base64 of "username:password"
 
 const response = await fetch(API_URL, {
   headers: { Authorization: `Basic ${API_AUTH}` },
-})
+});
 ```
 
 The blood pressure graph uses Chart.js's cubic interpolation mode. A `tension` of 0.4 gives the smooth curves from the design. I create the chart once and only swap its data when another patient is selected, so it doesn't flicker:
 
 ```ts
 const dataset = {
-  label: 'Systolic',
+  label: "Systolic",
   data: [],
-  borderColor: '#C26EB4',
-  pointBackgroundColor: '#E66FD2',
+  borderColor: "#C26EB4",
+  pointBackgroundColor: "#E66FD2",
   pointRadius: 7,
-  cubicInterpolationMode: 'default',
+  cubicInterpolationMode: "default",
   tension: 0.4,
-}
+};
 
-chart.data.datasets[0].data = records.map((r) => r.blood_pressure.systolic.value)
-chart.update()
+chart.data.datasets[0].data = records.map(
+  (r) => r.blood_pressure.systolic.value,
+);
+chart.update();
 ```
 
 jQuery and React can work together if jQuery only listens to events and hands the result to React state. Each binding lives in a `useEffect` with a namespaced event, so the cleanup removes exactly what was added:
 
 ```tsx
 useEffect(() => {
-  const $section = $(sectionRef.current!)
+  const $section = $(sectionRef.current!);
 
-  $section.on('click.patients', '.patient__select', function () {
-    onSelect(Number($(this).attr('data-index')))
-  })
-  $section.find('.patients__search-input').on('input.patients', function () {
-    setQuery(String($(this).val() ?? ''))
-  })
+  $section.on("click.patients", ".patient__select", function () {
+    onSelect(Number($(this).attr("data-index")));
+  });
+  $section.find(".patients__search-input").on("input.patients", function () {
+    setQuery(String($(this).val() ?? ""));
+  });
 
   return () => {
-    $section.off('.patients')
-    $section.find('.patients__search-input').off('.patients')
-  }
-}, [])
+    $section.off(".patients");
+    $section.find(".patients__search-input").off(".patients");
+  };
+}, []);
 ```
 
 With vite-plugin-svgr, I learned that several design exports shared the same `id="clip-path"`. When they're inlined on one page, the icons pick up each other's clipping. SVGO's `prefixIds` plugin gives every icon its own ids:
@@ -106,10 +110,10 @@ With vite-plugin-svgr, I learned that several design exports shared the same `id
 ```ts
 svgr({
   svgrOptions: {
-    plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
-    svgoConfig: { plugins: ['preset-default', 'prefixIds'] },
+    plugins: ["@svgr/plugin-svgo", "@svgr/plugin-jsx"],
+    svgoConfig: { plugins: ["preset-default", "prefixIds"] },
   },
-})
+});
 ```
 
 ## Author
